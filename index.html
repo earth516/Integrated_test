@@ -695,6 +695,7 @@ let penSize = 'thin', penSeen = false;
 const sizeIcon = size => `<svg width="14" height="14" viewBox="0 0 14 14"><line x1="2" y1="12" x2="12" y2="2" stroke="currentColor" stroke-linecap="round" stroke-width="${size === 'thin' ? 1.2 : 3}"/></svg>`;
 window.toggleSize = function (id, el) { penSize = penSize === 'normal' ? 'thin' : 'normal'; if (pens[id]) pens[id].size = penSize; el.innerHTML = sizeIcon(penSize); };
 window.setupCanvas = function (id) {
+  for (const k in pens) if (!pens[k].cv || !pens[k].cv.isConnected) delete pens[k];   // 화면에서 사라진 문제의 필기판은 메모리에서 비움
   const wrap = $(`qwrap-${id}`), cv = $(`cv-${id}`);
   if (!wrap || !cv) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
