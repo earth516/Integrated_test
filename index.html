@@ -540,7 +540,7 @@ function renderPage() {
       <div class="flex items-center gap-1.5 md:gap-3">
         <button onclick="changePage(-1)" class="p-2 rounded-lg bg-slate-50 hover:bg-slate-100" aria-label="이전 문제">◀</button>
         <span class="text-sm font-bold tabular-nums flex items-center gap-1">
-          <input value="${page + 1}" onchange="jumpTo(this.value)" inputmode="numeric" aria-label="문제 번호로 이동" class="w-12 text-center py-1 rounded-md border border-slate-200 bg-slate-50">
+          <input value="${page + 1}" onchange="jumpTo(this.value)" inputmode="numeric" aria-label="몇 번째 문제로 이동" class="w-12 text-center py-1 rounded-md border border-slate-200 bg-slate-50">
           <span class="text-slate-400 font-normal">/ ${n}</span></span>
         <button onclick="changePage(1)" class="p-2 rounded-lg bg-slate-50 hover:bg-slate-100" aria-label="다음 문제">▶</button>
       </div>
@@ -599,8 +599,8 @@ function renderCard(q, target) {
       <div class="p-4 md:p-7">
         <div class="flex items-center justify-between gap-3 mb-3">
           <div class="flex items-center gap-1.5 min-w-0">
-            <span class="text-[13px] font-black text-slate-700 whitespace-nowrap">${page + 1}번</span>
             ${q.k === 'mc' ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold whitespace-nowrap ${LEVEL_CLS[(q.d || 3) - 1]}">${levelOf(q)}</span>` : ''}
+            <span class="text-[13px] font-black text-slate-700 whitespace-nowrap" title="한글 파일의 문제 번호">${q.n}번</span>
             ${multiTopic ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-600 truncate">${t ? t.name : ''}</span>` : ''}
             ${isSa ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-sky-50 text-sky-700">서답형</span>' : ''}
             ${user ? `<button onclick="toggleStar('${q.id}')" id="star-${q.id}" aria-label="체크" title="체크해 두면 '체크한 문제'에서 모아 볼 수 있어요" class="w-9 h-9 -my-1 flex items-center justify-center rounded-lg text-2xl leading-none hover:bg-slate-50 ${starSet.has(q.id) ? 'text-amber-400' : 'text-slate-300'}">${starSet.has(q.id) ? '★' : '☆'}</button>` : ''}
@@ -941,7 +941,7 @@ function renderQuiz() {
   const doneStep = a !== null && a !== 'reveal';
   content.innerHTML = bar + `
     <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 md:p-8 fade-in">
-      ${showTopic && t ? `<p class="text-xs font-bold mb-3" style="color:var(--accent)">${t.name}</p>` : ''}
+      <p class="text-xs font-bold mb-3" style="color:var(--accent)">${showTopic && t ? t.name + ' · ' : ''}${isOx ? 'OX ' : ''}${it.n}번</p>
       ${body}
       <div class="flex items-center justify-between gap-2 border-t border-slate-100 mt-5 pt-4">
         <span class="text-sm text-slate-500">맞힘 <b class="text-emerald-600">${quiz.right}</b> · 틀림 <b class="text-red-500">${quiz.wrong.length}</b></span>
