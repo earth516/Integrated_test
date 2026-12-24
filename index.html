@@ -107,14 +107,10 @@
     <div class="text-center mb-6">
       <img src="logo.png" alt="" class="login-logo w-20 h-20 mx-auto mb-3" onerror="this.remove()">
       <h1 class="site-title text-2xl font-black tracking-tight text-slate-800">SJ 통합과학 문제은행</h1>
-      <p class="text-sm text-slate-500 mt-1.5 break-keep">선생님께 받은 학번과 비밀번호로 로그인하세요.</p>
+      <p class="text-sm text-slate-500 mt-1.5 break-keep">지구야놀자(SJ's EarthScience)에서 로그인하면<br>문제은행도 바로 열려요.</p>
     </div>
-    <label class="block text-sm font-bold text-slate-700 mb-1.5" for="login-id">학번</label>
-    <input id="login-id" inputmode="numeric" autocomplete="username" class="w-full mb-4 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-base">
-    <label class="block text-sm font-bold text-slate-700 mb-1.5" for="login-pw">비밀번호</label>
-    <input id="login-pw" type="password" autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-base">
-    <p id="login-err" class="text-sm text-red-500 mt-3 min-h-[1.25rem]"></p>
-    <button id="login-btn" class="w-full mt-2 py-3 rounded-xl text-white font-bold" style="background:var(--accent)">로그인</button>
+    <p id="login-err" class="text-sm text-red-500 mt-1 min-h-[1.25rem] text-center break-keep"></p>
+    <a id="login-hub" href="https://earth516.github.io/earthscience/?logout=1" class="block w-full mt-2 py-3 rounded-xl text-white font-bold text-center" style="background:var(--accent)">🌏 지구야놀자에서 로그인하기</a>
   </form>
 </div>
 
@@ -1103,11 +1099,7 @@ function makeSparkles() {
 function showLogin(msg = '') {
   makeSparkles();
   $('login').classList.remove('hidden');
-  $('login-err').innerText = msg;
-  const saved = lsGet(LS_USER);
-  $('login-id').value = saved ? saved.id : '';
-  $('login-pw').value = '';
-  setTimeout(() => $(saved ? 'login-pw' : 'login-id').focus(), 50);
+  $('login-err').innerText = msg;   // 로그인은 지구야놀자(허브) 한 곳에서만 해요
 }
 const QUOTES = [{"t": "배우고 때때로 익히면 또한 기쁘지 아니한가.", "a": "공자, 『논어』"}, {"t": "아는 것을 안다고 하고 모르는 것을 모른다고 하는 것, 이것이 아는 것이다.", "a": "공자, 『논어』"}, {"t": "배우기만 하고 생각하지 않으면 얻는 것이 없고, 생각만 하고 배우지 않으면 위태롭다.", "a": "공자, 『논어』"}, {"t": "하루라도 책을 읽지 않으면 입안에 가시가 돋는다.", "a": "안중근"}, {"t": "내가 더 멀리 보았다면, 그것은 거인들의 어깨 위에 서 있었기 때문이다.", "a": "아이작 뉴턴"}, {"t": "상상력은 지식보다 중요하다.", "a": "알베르트 아인슈타인"}, {"t": "중요한 것은 질문을 멈추지 않는 것이다.", "a": "알베르트 아인슈타인"}, {"t": "행운은 준비된 사람에게 찾아온다.", "a": "루이 파스퇴르"}, {"t": "인생에서 두려워할 것은 없다. 이해해야 할 것이 있을 뿐이다.", "a": "마리 퀴리"}, {"t": "발밑이 아니라 별을 올려다보세요.", "a": "스티븐 호킹"}, {"t": "자연이라는 책은 수학의 언어로 쓰여 있다.", "a": "갈릴레오 갈릴레이"}, {"t": "아는 것이 힘이다.", "a": "프랜시스 베이컨"}, {"t": "배움에는 왕도가 없다.", "a": "유클리드"}, {"t": "떨어지는 물방울이 돌을 뚫는다.", "a": "오비디우스"}, {"t": "천재는 1%의 영감과 99%의 노력으로 이루어진다.", "a": "토머스 에디슨"}, {"t": "나는 실패한 적이 없다. 잘 안 되는 방법을 많이 찾아냈을 뿐이다.", "a": "토머스 에디슨"}, {"t": "교육은 세상을 바꿀 수 있는 가장 강력한 무기다.", "a": "넬슨 만델라"}, {"t": "오늘 할 수 있는 일을 내일로 미루지 마라.", "a": "벤저민 프랭클린"}, {"t": "천천히 가는 것을 두려워하지 말고, 멈추는 것을 두려워하라.", "a": "중국 속담"}, {"t": "천 리 길도 한 걸음부터.", "a": "속담"}, {"t": "낙숫물이 댓돌을 뚫는다.", "a": "속담"}, {"t": "티끌 모아 태산.", "a": "속담"}, {"t": "시작이 반이다.", "a": "속담"}, {"t": "실패는 성공의 어머니다.", "a": "격언"}, {"t": "늦었다고 생각할 때가 가장 빠를 때다.", "a": "격언"}, {"t": "노력은 배신하지 않는다.", "a": "격언"}];
 const CHEERS = ["오늘도 한 문제씩, 차근차근 가 봐요!", "틀린 문제는 실력이 자랄 자리예요.", "어제의 나보다 한 문제만 더!", "꾸준함이 가장 강한 무기예요.", "모르는 걸 찾아내는 것도 공부예요.", "잠깐의 집중이 큰 차이를 만들어요.", "오늘의 노력이 내일의 자신감이 돼요.", "할 수 있어요. 응원할게요!"];
@@ -1140,7 +1132,9 @@ function showCheer(force) {
   document.body.appendChild(el);
 }
 window.closeCheer = function () { const el = document.getElementById('cheer'); if (el) el.remove(); };
-window.doLogin = async function () {
+const HUB_HOME = 'https://earth516.github.io/earthscience/';
+window.doLogin = async function () {   // (예전 학번·비밀번호 창용 — 이제는 허브에서 로그인해요)
+  if (!$('login-id')) { location.href = HUB_HOME + '?logout=1'; return; }
   const id = $('login-id').value.trim(), pw = $('login-pw').value.trim();
   if (!id || !pw) { $('login-err').innerText = '학번과 비밀번호를 모두 입력해 주세요.'; return; }
   const btn = $('login-btn'); btn.disabled = true; btn.innerText = '확인 중…'; $('login-err').innerText = '';
@@ -1166,6 +1160,7 @@ window.doLogout = async function () {
     if (pendingOps.length && !confirm('아직 저장되지 않은 기록이 있어요. 그래도 로그아웃할까요?')) return;
   }
   forceLogout('');
+  location.href = HUB_HOME + '?logout=1';   // 로그인이 허브 하나라 허브에서도 함께 로그아웃해요
 };
 function forceLogout(msg) {
   lsSet(LS_USER, null); lsSet(LS_DATA, null); lsSet(LS_OPS, null);
