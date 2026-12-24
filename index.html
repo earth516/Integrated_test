@@ -234,14 +234,15 @@ function loadPack(prefix, k) {
 /* 문항 html 안의 그림·수식 채우기 */
 async function hydrate(root, items) {
   renderMath(root);
+  const imgs = [...root.querySelectorAll('img[data-img]')];   // 그림 불러오는 사이 화면이 바뀌어도 이 문항 그림만 채우도록 먼저 잡아 둬요
   const need = new Set();
   items.forEach(q => (q.p || []).forEach(k => need.add(`${q.pre}|${k}`)));
   const packs = await Promise.all([...need].map(s => { const [p, k] = s.split('|'); return loadPack(p, k); }));
   const all = Object.assign({}, ...packs);
-  const imgs = [...root.querySelectorAll('img[data-img]')];
   await Promise.all(imgs.map(img => new Promise(res => {
     const src = all[img.dataset.img];
     if (!src) { img.alt = '그림을 불러오지 못했어요'; return res(); }
+    img.removeAttribute('alt');
     img.onload = img.onerror = () => res();
     img.src = src;
   })));
