@@ -77,7 +77,7 @@
   /* 🖨️ 인쇄용 시험지 */
   .print-only { display: none; }
   @media print {
-    @page { size: A4; margin: 13mm 11mm; }
+    @page { size: A4; margin: 13mm 11mm 15mm; @bottom-center { content: counter(page) " / " counter(pages); font-size: 9pt; color: #333; } }
     html, body { height: auto !important; overflow: visible !important; display: block !important; background: #fff !important; }
     body > *:not(main), main > header, #content > *:not(#print-sheet) { display: none !important; }
     main, #scroll-area, #content { display: block !important; height: auto !important; overflow: visible !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
@@ -296,7 +296,7 @@ function renderSidebar() {
     const on = s.id === currentSubj;
     return `<button onclick="changeSubject('${s.id}')" class="flex-1 px-1 py-1.5 rounded-lg text-[12px] font-bold border transition-colors ${on ? 'text-white border-transparent' : 'border-slate-200 text-slate-500 hover:bg-slate-50'}" ${on ? 'style="background:#334155"' : ''}>${s.name}</button>`;
   }).join('');
-  const cats = Object.entries(CATEGORIES).filter(([k]) => k === 'practice' || k === 'mock' || topicsOfSubj().some(t => countIn(t, k)));
+  const cats = Object.entries(CATEGORIES).filter(([k]) => k === 'practice' || (k === 'mock' ? canMock : topicsOfSubj().some(t => countIn(t, k))));
   const catTabs = $('cat-tabs');
   catTabs.style.gridTemplateColumns = `repeat(${cats.length}, minmax(0, 1fr))`;
   catTabs.innerHTML = cats.map(([k, c]) => {
@@ -362,11 +362,12 @@ const isInSubj = id => { const c = (CATALOG && CATALOG.idmap && CATALOG.idmap[id
 
 window.changeSubject = function (s) {
   currentSubj = s;
-  const okCat = currentCat === 'practice' || currentCat === 'mock' || topicsOfSubj().some(t => countIn(t, currentCat));
+  const okCat = currentCat === 'practice' || (currentCat === 'mock' ? canMock : topicsOfSubj().some(t => countIn(t, currentCat)));
   if (!okCat) currentCat = 'practice';
   changeCategory(currentCat);
 };
 window.changeCategory = function (cat) {
+  if (cat === 'mock' && !canMock) cat = 'practice';
   currentCat = cat; currentScope = null; setAccent(cat);
   if (cat === 'mock') return showMockIntro();
   showWelcome();
@@ -394,19 +395,20 @@ function showWelcome() {
 }
 
 /* OX·빈칸: 범위 고르기 */
-function rangeTreeHtml(cat, name) {
-  return subj().units.map((u, ui) => {
+function rangeTreeHtml(cat, name, s = subj(), pre = false) {
+  return s.units.map((u, i) => {
+    const ui = `${s.id}-${i}`, ck = pre ? 'checked' : '';
     const ts = u.topics.filter(t => countIn(t, cat));
     if (!ts.length) return '';
     return `<div class="bg-white rounded-xl border border-slate-200 p-4">
       <label class="flex items-center gap-2 font-bold text-slate-800 cursor-pointer mb-2">
-        <input type="checkbox" onchange="document.querySelectorAll('input[name^=${name}][data-u=\\'${ui}\\']').forEach(c=>c.checked=this.checked)" class="w-4 h-4 accent-amber-700">${u.name}</label>
+        <input type="checkbox" onchange="document.querySelectorAll('input[name^=${name}][data-u=\\'${ui}\\']').forEach(c=>c.checked=this.checked)" ${ck} class="w-4 h-4 accent-amber-700">${u.name}</label>
       <div class="pl-6 space-y-1">${ts.map(t => `<label class="flex items-center gap-2 text-[13px] font-medium text-slate-600 cursor-pointer py-0.5">
-        <input type="checkbox" name="${name}" value="${t.code}" data-u="${ui}" onchange="document.querySelectorAll('input[name=${name}-sub][data-t=\\'${t.code}\\']').forEach(c=>c.checked=this.checked)" class="w-4 h-4 accent-amber-700"><span class="flex-1">${t.name}</span>
+        <input type="checkbox" name="${name}" value="${t.code}" data-u="${ui}" ${ck} onchange="document.querySelectorAll('input[name=${name}-sub][data-t=\\'${t.code}\\']').forEach(c=>c.checked=this.checked)" class="w-4 h-4 accent-amber-700"><span class="flex-1">${t.name}</span>
         <span class="text-[11px] text-slate-400 tabular-nums">${countIn(t, cat)}</span></label>
         ${cat === 'practice' && t.subs && t.subs.length > 1 ? `<details class="pl-6 -mt-0.5 mb-1"><summary class="text-[11.5px] text-slate-400 cursor-pointer select-none">소주제 고르기</summary>
           <div class="space-y-0.5 mt-1">${t.subs.map((sb, k) => `<label class="flex items-center gap-2 text-[12px] text-slate-500 cursor-pointer">
-            <input type="checkbox" name="${name}-sub" value="${t.code}#${t.subIdx[k]}" data-t="${t.code}" data-u="${ui}" onchange="if(!this.checked){const p=document.querySelector('input[name=${name}][value=\\'${t.code}\\']'); if(p) p.checked=false}" class="w-3.5 h-3.5 accent-amber-700"><span class="flex-1">${sb.name}</span><span class="text-[11px] text-slate-400 tabular-nums">${sb.n}</span></label>`).join('')}</div></details>` : ''}`).join('')}</div>
+            <input type="checkbox" name="${name}-sub" value="${t.code}#${t.subIdx[k]}" data-t="${t.code}" data-u="${ui}" ${ck} onchange="if(!this.checked){const p=document.querySelector('input[name=${name}][value=\\'${t.code}\\']'); if(p) p.checked=false}" class="w-3.5 h-3.5 accent-amber-700"><span class="flex-1">${sb.name}</span><span class="text-[11px] text-slate-400 tabular-nums">${sb.n}</span></label>`).join('')}</div></details>` : ''}`).join('')}</div>
     </div>`;
   }).join('');
 }
@@ -950,23 +952,30 @@ function renderQuiz() {
 }
 
 /* ================= 모의고사 ================= */
-let mockPicked = [];
+let mockPicked = [], mockCount = 20;
+window.setMockCount = function (n) {
+  mockCount = n;
+  document.querySelectorAll('.mock-cnt').forEach(b => {
+    const on = Number(b.dataset.cnt) === n;
+    b.className = `mock-cnt px-3 py-1.5 rounded-lg border text-sm font-black tabular-nums ${on ? 'text-white border-transparent' : 'bg-white border-slate-200 text-slate-600'}`;
+    b.style.background = on ? 'var(--mock)' : '';
+  });
+};
 function showMockIntro() {
   currentCat = 'mock'; currentScope = null; mockPicked = []; setAccent('mock'); renderSidebar(); closeSidebarMobile();
-  setHeader(`${subj().name} · 모의고사 만들기`, '범위를 고르면 객관식 문제를 무작위로 뽑아 화면에서 풀거나 PDF로 저장해요.');
+  setHeader(`${MOCK_MIX ? SUBJECT : subj().name} · 모의고사 만들기`, MOCK_MIX ? '통합과학1·2 단원을 섞어서 고를 수 있어요. 객관식 문제를 무작위로 뽑아 화면에서 풀거나 PDF로 저장해요.' : '범위를 고르면 객관식 문제를 무작위로 뽑아 화면에서 풀거나 PDF로 저장해요.');
   content.innerHTML = `
     <div class="no-print bg-slate-100/70 rounded-3xl border border-slate-200 p-5 md:p-8 fade-in">
       <fieldset class="mb-6">
         <legend class="font-bold text-slate-700 mb-3">출제 범위</legend>
-        <div class="grid gap-3 md:grid-cols-3">${rangeTreeHtml('practice', 'mock-unit')}</div>
+        ${MOCK_MIX ? CATALOG.subjects.map((s, si) => `<p class="flex items-center gap-2 font-black text-slate-700 ${si ? 'mt-5' : ''} mb-2"><span class="px-2.5 py-0.5 rounded-full text-white text-xs" style="background:${si ? '#7c3aed' : '#0f766e'}">${s.name}</span></p>
+        <div class="grid gap-3 md:grid-cols-3">${rangeTreeHtml('practice', 'mock-unit', s, s.id === currentSubj)}</div>`).join('') : `<div class="grid gap-3 md:grid-cols-3">${rangeTreeHtml('practice', 'mock-unit')}</div>`}
       </fieldset>
       <div class="flex flex-wrap items-center justify-end gap-3">
         <span class="flex items-center gap-2 text-sm font-bold text-slate-700">난이도
           ${['기본', '응용', '심화'].map((l, i) => `<label class="flex items-center gap-1 font-medium"><input type="checkbox" name="mock-level" value="${i + 1}" checked class="accent-current">${l}</label>`).join('')}</span>
-        <label class="flex items-center gap-2 text-sm font-bold text-slate-700">문제 수
-          <select id="mock-count" class="p-2 text-sm border border-slate-200 rounded-lg bg-white">
-            <option value="10">10문제</option><option value="20" selected>20문제</option><option value="25">25문제</option><option value="30">30문제</option>
-          </select></label>
+        <span class="flex items-center gap-1.5 text-sm font-bold text-slate-700">문제 수
+          ${[10, 15, 20, 30].map(n => `<button type="button" onclick="setMockCount(${n})" data-cnt="${n}" class="mock-cnt px-3 py-1.5 rounded-lg border text-sm font-black tabular-nums ${n === mockCount ? 'text-white border-transparent' : 'bg-white border-slate-200 text-slate-600'}" ${n === mockCount ? 'style="background:var(--mock)"' : ''}>${n}</button>`).join('')}</span>
         <button onclick="startMock()" class="px-5 py-2.5 text-sm rounded-lg text-white font-bold shadow-sm" style="background:var(--mock)">문제 뽑기</button>
       </div>
     </div>
@@ -974,13 +983,14 @@ function showMockIntro() {
     <div id="print-sheet" class="print-only"></div>`;
 }
 window.startMock = async function () {
+  if (!canMock) return;
   const whole = checkedCodes('mock-unit');
   const subSel = checkedCodes('mock-unit-sub').filter(k => !whole.includes(k.split('#')[0]));
   const codes = [...new Set([...whole, ...subSel.map(k => k.split('#')[0])])];
   const lv = [...document.querySelectorAll('input[name=mock-level]:checked')].map(x => Number(x.value));
   if (!lv.length) return showModal('난이도를 하나 이상 골라주세요.');
   const okQ = q => (whole.includes(q.c) || subSel.includes(`${q.c}#${q.s}`)) && lv.includes(q.d || 3);
-  const want = Number($('mock-count').value);
+  const want = mockCount;
   if (!codes.length) return showModal('출제 범위를 하나 이상 골라주세요.');
   showModal('문제를 뽑는 중이에요…', true);
   try {
@@ -1014,7 +1024,7 @@ function renderMockResult(short) {
       <ol class="space-y-1.5 text-sm">${mockPicked.map((q, i) => `
         <li class="flex gap-2 items-baseline"><b class="w-7 flex-shrink-0 text-right">${i + 1}.</b>
           <span class="text-slate-600 truncate flex-1 min-w-0">${stripTags(q.q).slice(0, 80)}</span>
-          <span class="text-[11px] text-slate-400 flex-shrink-0">${TOPIC[q.c].name}</span></li>`).join('')}</ol>
+          <span class="text-[11px] text-slate-400 flex-shrink-0">${MOCK_MIX && new Set(mockPicked.map(x => TOPIC[x.c].subj)).size > 1 ? CATALOG.subjects.find(x => x.id === TOPIC[q.c].subj).name + ' · ' : ''}${TOPIC[q.c].name}</span></li>`).join('')}</ol>
     </div>`;
 }
 window.solveMock = function () {
@@ -1027,7 +1037,9 @@ window.solveMock = function () {
 /* 인쇄 (문제지·해설지) */
 function sheetHtml(items, type, title) {
   const today = new Date().toLocaleDateString('ko-KR');
-  const head = `<div class="sheet-head"><div><h1>${title}${type === 'a' ? ' 해설' : ''}</h1><p>${SITE_TITLE} · ${subj().name} · ${items.length}문항 · ${today}</p></div><p>${type === 'q' ? '이름 ______________' : ''}</p></div>`;
+  const sids = [...new Set(items.map(q => TOPIC[q.c] && TOPIC[q.c].subj).filter(Boolean))];
+  const sname = sids.length > 1 ? CATALOG.subjects.filter(x => sids.includes(x.id)).map((x, i) => i ? x.name.replace(/^\D+/, '') : x.name).join('+') : (items[0] && TOPIC[items[0].c] ? CATALOG.subjects.find(x => x.id === TOPIC[items[0].c].subj).name : subj().name);
+  const head = `<div class="sheet-head"><div><h1>${title}${type === 'a' ? ' 해설' : ''}</h1><p>${SITE_TITLE} · ${sname} · ${items.length}문항 · ${today}</p></div><p>${type === 'q' ? '이름 ______________' : ''}</p></div>`;
   if (type === 'q') {
     return head + `<div class="sheet-cols">${items.map((q, i) => {
       const long = q.ch && q.ch.some(c => stripTags(c).length > 14 || /<img|<table/.test(c));
@@ -1061,6 +1073,8 @@ window.printList = function (type) { printItems(list, type, listKey === '__star'
    - 체크(별표): { t:'check', key: 문항ID, on, label }
    - 채점 기록  : { t:'ox', sid: 문항ID, text: 설명, correct }  → 틀리면 '오답 노트'에 모임  */
 let user = null;
+let canMock = !API_URL;   // 모의고사: 학생명단 '모의고사' 칸에 체크된 사람만 (로그인 없이 쓰는 사이트면 누구나)
+const MOCK_MIX = SUBJECT === '통합과학';   // 통합과학1·2를 섞어서 출제
 let starSet = new Set();
 let wrongSet = new Set();
 let pendingOps = [], inFlight = 0, syncTimer = null, syncState = 'saved', lastLoad = 0;
@@ -1079,11 +1093,12 @@ async function api(action, extra = {}, keepalive = false) {
 }
 function applyState(r) {
   starSet = new Set(r.checks || []); wrongSet = new Set(r.oxWrong || []);
+  canMock = r.mock === undefined ? true : !!r.mock;   // 서버가 아직 권한을 안 알려 주면 모두 사용 (알려 주기 시작하면 허락된 사람만)
   pendingOps.forEach(o => {
     if (o.t === 'check') o.on ? starSet.add(o.key) : starSet.delete(o.key);
     if (o.t === 'ox') o.correct ? wrongSet.delete(o.sid) : wrongSet.add(o.sid);
   });
-  lsSet(LS_DATA, { id: user.id, checks: [...starSet], oxWrong: [...wrongSet] });
+  lsSet(LS_DATA, { id: user.id, checks: [...starSet], oxWrong: [...wrongSet], mock: canMock });
   lastLoad = Date.now();
 }
 function makeSparkles() {
@@ -1164,7 +1179,8 @@ window.doLogout = async function () {
 };
 function forceLogout(msg) {
   lsSet(LS_USER, null); lsSet(LS_DATA, null); lsSet(LS_OPS, null);
-  user = null; starSet = new Set(); wrongSet = new Set(); pendingOps = [];
+  user = null; starSet = new Set(); wrongSet = new Set(); pendingOps = []; canMock = !API_URL;
+  if (currentCat === 'mock') { currentCat = 'practice'; setAccent('practice'); }
   renderUserBox(); showWelcome(); showLogin(msg);
 }
 function queueOp(op) {
@@ -1185,7 +1201,7 @@ async function flushOps(keepalive = false) {
     if (!r.ok) { if (r.code === 'auth') { inFlight = 0; return forceLogout(r.error); } throw new Error(r.error); }
     pendingOps = pendingOps.slice(batch.length);
     lsSet(LS_OPS, { id: user.id, list: pendingOps });
-    lsSet(LS_DATA, { id: user.id, checks: [...starSet], oxWrong: [...wrongSet] });
+    lsSet(LS_DATA, { id: user.id, checks: [...starSet], oxWrong: [...wrongSet], mock: canMock });
     setSync(pendingOps.length ? 'saving' : 'saved');
   } catch (e) { setSync('error'); inFlight = 0; scheduleFlush(10000); return; }
   inFlight = 0;
@@ -1217,7 +1233,7 @@ async function startSession() {
   user = saved;
   const ops = lsGet(LS_OPS), data = lsGet(LS_DATA);
   pendingOps = ops && ops.id === user.id ? ops.list : [];
-  if (data && data.id === user.id) { starSet = new Set(data.checks); wrongSet = new Set(data.oxWrong); }
+  if (data && data.id === user.id) { starSet = new Set(data.checks); wrongSet = new Set(data.oxWrong); canMock = data.mock !== false; }
   renderUserBox(); renderSidebar();
   refreshState(true);
   showCheer(false);
@@ -1230,7 +1246,8 @@ async function refreshState(visit = false) {
     const r = await api('load', visit ? { visit: 1, dev: DEVICE } : {});
     if (!r.ok) { if (r.code === 'auth') forceLogout(r.error); return; }
     user.name = r.name; lsSet(LS_USER, user);
-    applyState(r); renderUserBox(); renderSidebar();
+    applyState(r); renderUserBox();
+    if (currentCat === 'mock' && !canMock) changeCategory('practice'); else renderSidebar();
   } catch (e) { /* 오프라인이면 저장된 기록으로 계속 */ }
 }
 document.addEventListener('visibilitychange', () => {
